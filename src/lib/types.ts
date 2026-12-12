@@ -103,3 +103,28 @@ export interface AssemblyFullData {
   cities: City[];
   swapLogs: SwapLog[];
 }
+
+export interface AiOperation {
+  shift_id: string;
+  post_id: string;
+  volunteer_id: string | null;
+  shiftName: string;
+  groupName: string;
+  postName: string;
+  fromVolunteerId: string | null;
+  fromVolunteerName: string | null;
+  toVolunteerId: string | null;
+  toVolunteerName: string | null;
+  wasLocked: boolean;
+}
+
+export interface AiProposal {
+  id: string;
+  title: string;
+  summary: string;
+  operations: AiOperation[];
+  errors: string[];
+  warnings: string[];
+  touchesLockedCount: number;
+}
+

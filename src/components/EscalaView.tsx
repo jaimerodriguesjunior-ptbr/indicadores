@@ -6,8 +6,10 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Bell,
+  Bot,
   CheckCircle2,
   ClipboardList,
+  Grid3X3,
   History,
   LayoutGrid,
   Lock,
@@ -22,6 +24,8 @@ import {
 import { useAssemblyWorkspace } from "./AdminShell";
 import { ModalDialog } from "./ModalDialog";
 import { SwapDialog } from "./SwapDialog";
+import { CompactMapView } from "./CompactMapView";
+import { AiScheduleChat } from "./AiScheduleChat";
 import { getSupabaseClient } from "@/lib/supabase";
 import {
   autoAssignSchedule,
@@ -44,7 +48,8 @@ import {
 export function EscalaView() {
   const { activeAssembly, data, loading, refresh } = useAssemblyWorkspace();
 
-  const [viewMode, setViewMode] = useState<"shift" | "matrix">("shift");
+  const [viewMode, setViewMode] = useState<"shift" | "matrix" | "compact">("shift");
+  const [chatOpen, setChatOpen] = useState(false);
   const [selectedShiftId, setSelectedShiftId] = useState<string>("");
   const [search, setSearch] = useState("");
   const [showReserves, setShowReserves] = useState(false);
@@ -548,7 +553,34 @@ export function EscalaView() {
               <Table2 className="w-3.5 h-3.5" />
               <span>Matriz</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("compact")}
+              className="btn px-2.5 min-h-8 text-xs"
+              style={{
+                backgroundColor:
+                  viewMode === "compact" ? "var(--color-surface)" : "transparent",
+                color:
+                  viewMode === "compact"
+                    ? "var(--color-ink)"
+                    : "var(--color-ink-muted)",
+              }}
+            >
+              <Grid3X3 className="w-3.5 h-3.5" />
+              <span>Versão Compacta</span>
+            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setChatOpen((v) => !v)}
+            className={`btn px-3 min-h-8 text-xs ${
+              chatOpen ? "btn-primary" : "btn-secondary"
+            }`}
+          >
+            <Bot className="w-3.5 h-3.5" />
+            <span>Assistente IA</span>
+          </button>
         </div>
       </div>
 
@@ -586,6 +618,14 @@ export function EscalaView() {
         </div>
       ) : null}
 
+      <div
+        className={
+          chatOpen
+            ? "grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_390px] gap-4 items-start"
+            : "space-y-5"
+        }
+      >
+        <div className="min-w-0 space-y-5">
       {/* VIEW 1: BY SHIFT */}
       {viewMode === "shift" && activeShift ? (
         <div className="space-y-4">
@@ -971,6 +1011,22 @@ export function EscalaView() {
         </div>
       ) : null}
 
+      {/* VIEW 3: COMPACT MAP */}
+      {viewMode === "compact" ? (
+        <CompactMapView
+          shifts={shifts}
+          groups={groups}
+          posts={posts}
+          volunteers={volunteers}
+          cities={cities}
+          assignments={assignments}
+          search={search}
+          onSelectSlot={(shift, group, post, assignment) =>
+            setSwapTarget({ shift, group, post, assignment })
+          }
+        />
+      ) : null}
+
       {/* Swap Logs */}
       {swapLogs.length > 0 ? (
         <section className="panel p-4">
@@ -1013,6 +1069,21 @@ export function EscalaView() {
           ) : null}
         </section>
       ) : null}
+        </div>
+
+        {chatOpen ? (
+          <AiScheduleChat
+            assemblyId={activeAssembly.id}
+            assemblyName={activeAssembly.name}
+            isPublished={activeAssembly.status === "published"}
+            totalSlots={totalSlots}
+            lockedSlots={lockedSlots}
+            volunteers={volunteers}
+            onApplied={refresh}
+            onClose={() => setChatOpen(false)}
+          />
+        ) : null}
+      </div>
 
       {/* Surgical Swap Dialog */}
       <SwapDialog
