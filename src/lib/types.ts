@@ -92,6 +92,16 @@ export interface SwapLog {
   created_at: string;
 }
 
+export interface AttendanceCount {
+  id: string;
+  assembly_id: string;
+  shift_id: string;
+  group_id: string;
+  count: number;
+  reported_by_volunteer_id: string | null;
+  updated_at: string;
+}
+
 export interface AssemblyFullData {
   assembly: Assembly;
   mesa: MesaMember[];

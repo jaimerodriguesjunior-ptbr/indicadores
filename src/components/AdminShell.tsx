@@ -16,6 +16,7 @@ import {
   ClipboardList,
   LayoutGrid,
   RefreshCw,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabase";
@@ -199,6 +200,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/", label: "Escala", icon: LayoutGrid },
+    { href: "/assistencia", label: "Assistência", icon: UserCheck },
     { href: "/voluntarios", label: "Voluntários", icon: Users },
     { href: "/estrutura", label: "Estrutura & Mesa", icon: ClipboardList },
   ];

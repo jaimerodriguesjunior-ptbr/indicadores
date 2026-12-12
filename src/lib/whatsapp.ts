@@ -59,3 +59,11 @@ export function buildUpdateNoticeMessage(
     `Confira os detalhes atualizados no seu link:\n${url}`
   );
 }
+
+export function buildWhatsAppShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+export function buildAttendanceShareMessage(total: number): string {
+  return `A assistência dessa sessão foi de ${total} presentes`;
+}

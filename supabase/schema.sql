@@ -106,11 +106,24 @@ create table if not exists swap_logs (
   created_at timestamptz not null default now()
 );
 
+-- 10. Contagem de assistência por turno (manhã/tarde) e grupo
+create table if not exists attendance_counts (
+  id uuid primary key default gen_random_uuid(),
+  assembly_id uuid not null references assemblies(id) on delete cascade,
+  shift_id uuid not null references shifts(id) on delete cascade,
+  group_id uuid not null references groups(id) on delete cascade,
+  count int not null default 0 check (count >= 0),
+  reported_by_volunteer_id uuid references volunteers(id) on delete set null,
+  updated_at timestamptz not null default now(),
+  unique (shift_id, group_id)
+);
+
 -- Índices para performance
 create index if not exists idx_volunteers_assembly on volunteers(assembly_id);
 create index if not exists idx_volunteers_token on volunteers(access_token);
 create index if not exists idx_assignments_assembly on assignments(assembly_id);
 create index if not exists idx_assignments_volunteer on assignments(volunteer_id);
+create index if not exists idx_attendance_assembly on attendance_counts(assembly_id);
 
 -- RLS (Row Level Security) - habilitado com políticas permissivas para o MVP
 -- (em produção você pode restringir escrita apenas a usuários autenticados)
@@ -123,6 +136,7 @@ alter table posts enable row level security;
 alter table volunteers enable row level security;
 alter table assignments enable row level security;
 alter table swap_logs enable row level security;
+alter table attendance_counts enable row level security;
 
 create policy "allow_all_cities" on cities for all using (true) with check (true);
 create policy "allow_all_assemblies" on assemblies for all using (true) with check (true);
@@ -133,6 +147,7 @@ create policy "allow_all_posts" on posts for all using (true) with check (true);
 create policy "allow_all_volunteers" on volunteers for all using (true) with check (true);
 create policy "allow_all_assignments" on assignments for all using (true) with check (true);
 create policy "allow_all_swap_logs" on swap_logs for all using (true) with check (true);
+create policy "allow_all_attendance" on attendance_counts for all using (true) with check (true);
 
 -- Permissões de acesso para a API do Supabase (roles anon e authenticated)
 grant usage on schema public to anon, authenticated;

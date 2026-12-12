@@ -8,9 +8,12 @@ import {
   Users,
 } from "lucide-react";
 import { getSupabaseClient } from "@/lib/supabase";
+import { CaptainAttendanceButton } from "@/components/CaptainAttendanceButton";
+import { isAttendanceShift } from "@/lib/attendance";
 import {
   Assembly,
   Assignment,
+  AttendanceCount,
   Group,
   MesaMember,
   Post,
@@ -96,7 +99,7 @@ export default async function VolunteerPersonalPage({
 
   const volunteer = volunteerRaw as Volunteer;
 
-  const [assemblyRes, mesaRes, shiftsRes, groupsRes, allVolsRes, assignmentsRes] =
+  const [assemblyRes, mesaRes, shiftsRes, groupsRes, allVolsRes, assignmentsRes, attendanceRes] =
     await Promise.all([
       supabase
         .from("assemblies")
@@ -126,6 +129,10 @@ export default async function VolunteerPersonalPage({
         .from("assignments")
         .select("*")
         .eq("assembly_id", volunteer.assembly_id),
+      supabase
+        .from("attendance_counts")
+        .select("*")
+        .eq("assembly_id", volunteer.assembly_id),
     ]);
 
   const assembly = assemblyRes.data as Assembly;
@@ -136,6 +143,12 @@ export default async function VolunteerPersonalPage({
   const groups = (groupsRes.data ?? []) as Group[];
   const allVols = (allVolsRes.data ?? []) as Volunteer[];
   const assignments = (assignmentsRes.data ?? []) as Assignment[];
+  const attendanceCounts = (
+    attendanceRes.error ? [] : attendanceRes.data ?? []
+  ) as AttendanceCount[];
+  const attendanceMap = new Map(
+    attendanceCounts.map((ac) => [`${ac.shift_id}:${ac.group_id}`, ac])
+  );
 
   const groupIds = groups.map((g) => g.id);
   const postsRes =
@@ -262,6 +275,9 @@ export default async function VolunteerPersonalPage({
                 (t) =>
                   !t.post.is_captain && t.volunteer?.id !== volunteer.id
               );
+              const existingAttendance = attendanceMap.get(
+                `${shift.id}:${group.id}`
+              );
 
               return (
                 <article key={`${shift.id}:${post.id}`} className="panel p-5 space-y-4">
@@ -293,6 +309,21 @@ export default async function VolunteerPersonalPage({
                       </span>
                     ) : null}
                   </div>
+
+                  {/* Captain attendance reporting button */}
+                  {post.is_captain && isAttendanceShift(shift) ? (
+                    <CaptainAttendanceButton
+                      assemblyId={volunteer.assembly_id}
+                      shiftId={shift.id}
+                      shiftLabel={`${shift.name} (${shift.start_time}–${shift.end_time})`}
+                      groupId={group.id}
+                      groupName={group.name}
+                      groupDescription={group.description}
+                      volunteerId={volunteer.id}
+                      initialCount={existingAttendance?.count ?? null}
+                      initialUpdatedAt={existingAttendance?.updated_at ?? null}
+                    />
+                  ) : null}
 
                   {/* Captain block */}
                   {captainEntry?.volunteer &&
