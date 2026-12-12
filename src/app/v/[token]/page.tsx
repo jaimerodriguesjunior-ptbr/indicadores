@@ -194,10 +194,17 @@ export default async function VolunteerPersonalPage({
             borderTop: "4px solid var(--color-accent)",
           }}
         >
-          <p className="text-xs font-semibold" style={{ color: "var(--color-accent)" }}>
-            Escala de Indicadores
-          </p>
-          <h1 className="text-xl font-semibold mt-0.5">{assembly.name}</h1>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo.png"
+              alt=""
+              className="w-7 h-7 rounded-md object-cover shrink-0"
+            />
+            <p className="text-xs font-semibold" style={{ color: "var(--color-accent)" }}>
+              Escala de Indicadores
+            </p>
+          </div>
+          <h1 className="text-xl font-semibold mt-1">{assembly.name}</h1>
 
           <div
             className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mt-2"
@@ -423,8 +430,8 @@ export default async function VolunteerPersonalPage({
               <span>Mesa dos Indicadores</span>
             </h2>
             <p className="text-xs mt-0.5" style={{ color: "var(--color-ink-muted)" }}>
-              Precisou falar com a coordenação ou avisar algum imprevisto? Chame
-              direto no WhatsApp abaixo:
+              Se houver problemas maiores, fale com seu capitão ou procure a mesa se
+              necessário nos contatos abaixo
             </p>
           </div>
 

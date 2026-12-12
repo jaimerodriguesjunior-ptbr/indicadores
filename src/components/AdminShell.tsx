@@ -235,15 +235,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 className="flex items-center gap-2 font-semibold text-base"
                 style={{ color: "var(--color-ink)" }}
               >
-                <span
-                  className="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: "var(--color-accent)",
-                    color: "var(--color-accent-ink)",
-                  }}
-                >
-                  <ClipboardList className="w-4 h-4" />
-                </span>
+                <img
+                  src="/logo.png"
+                  alt=""
+                  className="w-8 h-8 rounded-md object-cover shrink-0"
+                />
                 <span>Indicadores</span>
               </Link>
 
