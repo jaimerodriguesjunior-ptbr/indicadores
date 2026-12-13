@@ -68,6 +68,19 @@ export function buildAttendanceShareMessage(total: number): string {
   return `A assistência dessa sessão foi de ${total} presentes`;
 }
 
+export function buildUniversalAccessMessage(
+  assemblyName: string,
+  eventDate: string,
+  url: string
+): string {
+  const formattedDate = formatEventDate(eventDate);
+  return (
+    `Olá irmãos! Segue o link único para consultar a escala de indicadores da *${assemblyName}* (${formattedDate}):\n` +
+    `${url}\n\n` +
+    `Basta abrir o link e digitar seu número de WhatsApp (com DDD) para ver seu turno, bloco, capitão e colegas.`
+  );
+}
+
 export function buildMesaLinkMessage(
   memberName: string,
   assemblyName: string,

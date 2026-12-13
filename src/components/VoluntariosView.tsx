@@ -32,7 +32,9 @@ import {
 } from "@/lib/types";
 import {
   buildTelUrl,
+  buildUniversalAccessMessage,
   buildVolunteerLinkMessage,
+  buildWhatsAppShareUrl,
   buildWhatsAppUrl,
 } from "@/lib/whatsapp";
 
@@ -76,6 +78,7 @@ export function VoluntariosView() {
   const [linksOpen, setLinksOpen] = useState(false);
   const [sentIds, setSentIds] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedUniversal, setCopiedUniversal] = useState<"link" | "msg" | null>(null);
 
   // New city input
   const [newCityName, setNewCityName] = useState("");
@@ -807,10 +810,95 @@ export function VoluntariosView() {
       <ModalDialog
         open={linksOpen}
         onClose={() => setLinksOpen(false)}
-        title="Enviar links individuais por WhatsApp"
-        subtitle="Cada voluntário acessa sempre o mesmo link — se houver trocas depois, a tela dele atualiza na hora."
+        title="Enviar links por WhatsApp"
+        subtitle="Use o link único nos grupos para evitar bloqueio por envio em massa, ou envie individualmente."
       >
         <div className="space-y-4">
+          {/* Universal Link Card */}
+          {(() => {
+            const universalUrl =
+              typeof window !== "undefined"
+                ? `${window.location.origin}/acesso`
+                : "/acesso";
+            const universalMsg = buildUniversalAccessMessage(
+              activeAssembly.name,
+              activeAssembly.event_date,
+              universalUrl
+            );
+            return (
+              <div
+                className="p-3.5 rounded-lg space-y-2.5"
+                style={{
+                  backgroundColor: "var(--color-accent-soft)",
+                  border: "1px solid var(--color-accent)",
+                }}
+              >
+                <div>
+                  <p
+                    className="text-xs font-semibold"
+                    style={{ color: "var(--color-accent)" }}
+                  >
+                    Link único para grupos (evita bloqueio no WhatsApp)
+                  </p>
+                  <p className="text-xs mt-0.5" style={{ color: "var(--color-ink-muted)" }}>
+                    Envie este link único no grupo da congregação/indicadores. Cada
+                    irmão digita o próprio WhatsApp e cai direto na sua tela individual.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(universalUrl);
+                      setCopiedUniversal("link");
+                      setTimeout(() => setCopiedUniversal(null), 2000);
+                    }}
+                    className="btn btn-secondary text-xs min-h-8 px-2.5"
+                  >
+                    {copiedUniversal === "link" ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {copiedUniversal === "link" ? "Link copiado" : "Copiar link único"}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(universalMsg);
+                      setCopiedUniversal("msg");
+                      setTimeout(() => setCopiedUniversal(null), 2000);
+                    }}
+                    className="btn btn-secondary text-xs min-h-8 px-2.5"
+                  >
+                    {copiedUniversal === "msg" ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {copiedUniversal === "msg" ? "Texto copiado" : "Copiar mensagem"}
+                    </span>
+                  </button>
+
+                  <a
+                    href={buildWhatsAppShareUrl(universalMsg)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-whatsapp text-xs min-h-8 px-2.5"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Enviar no grupo</span>
+                  </a>
+                </div>
+              </div>
+            );
+          })()}
+
           {noWhatsappVolunteers.length > 0 ? (
             <div
               className="p-3.5 rounded-md text-sm space-y-1.5"
