@@ -842,7 +842,7 @@ export function VoluntariosView() {
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--color-ink-muted)" }}>
                     Envie este link único no grupo da congregação/indicadores. Cada
-                    irmão digita o próprio WhatsApp e cai direto na sua tela individual.
+                    irmão procura o próprio nome na lista e entra direto na sua escala.
                   </p>
                 </div>
 

@@ -77,7 +77,7 @@ export function buildUniversalAccessMessage(
   return (
     `Olá irmãos! Segue o link único para consultar a escala de indicadores da *${assemblyName}* (${formattedDate}):\n` +
     `${url}\n\n` +
-    `Basta abrir o link e digitar seu número de WhatsApp (com DDD) para ver seu turno, bloco, capitão e colegas.`
+    `Basta abrir o link e procurar o seu nome na lista para ver seu turno, bloco, capitão e colegas.`
   );
 }
 
