@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import {
   Check,
   Copy,
+  ExternalLink,
   Layers,
   MessageCircle,
   Plus,
@@ -19,7 +20,11 @@ import {
   duplicateStructureFromAssembly,
 } from "@/lib/seed-template";
 import { MesaMember, MesaRole } from "@/lib/types";
-import { buildWhatsAppUrl, formatEventDate } from "@/lib/whatsapp";
+import {
+  buildMesaLinkMessage,
+  buildWhatsAppUrl,
+  formatEventDate,
+} from "@/lib/whatsapp";
 
 interface EditableMesaRow {
   id?: string;
@@ -60,6 +65,7 @@ export function EstruturaView() {
   const [mesaRows, setMesaRows] = useState<EditableMesaRow[]>([]);
   const [savingMesa, setSavingMesa] = useState(false);
   const [mesaSavedMsg, setMesaSavedMsg] = useState<string | null>(null);
+  const [copiedMesaLink, setCopiedMesaLink] = useState(false);
 
   // New shift form
   const [shiftName, setShiftName] = useState("");
@@ -406,9 +412,74 @@ export function EstruturaView() {
         </div>
 
         <form onSubmit={handleSaveMesa} className="space-y-3">
+          <div
+            className="p-3 rounded-lg flex flex-wrap items-center justify-between gap-2.5"
+            style={{
+              backgroundColor: "var(--color-accent-soft)",
+              border: "1px solid var(--color-border)",
+            }}
+          >
+            <div className="min-w-0">
+              <p
+                className="text-xs font-semibold"
+                style={{ color: "var(--color-accent)" }}
+              >
+                Link do Painel da Mesa (Assistência + Voluntários)
+              </p>
+              <p className="text-xs truncate" style={{ color: "var(--color-ink-muted)" }}>
+                Envie pelo botão WhatsApp ao lado de cada membro da Mesa abaixo.
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={async () => {
+                  const fullUrl =
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}/mesa/${activeAssembly.id}`
+                      : `/mesa/${activeAssembly.id}`;
+                  await navigator.clipboard.writeText(fullUrl);
+                  setCopiedMesaLink(true);
+                  setTimeout(() => setCopiedMesaLink(false), 2000);
+                }}
+                className="btn btn-secondary text-xs min-h-8 px-2.5"
+              >
+                {copiedMesaLink ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                <span>{copiedMesaLink ? "Link copiado" : "Copiar link"}</span>
+              </button>
+              <a
+                href={`/mesa/${activeAssembly.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary text-xs min-h-8 px-2.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Abrir painel</span>
+              </a>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-2.5">
             {mesaRows.map((row, idx) => {
-              const waUrl = row.phone ? buildWhatsAppUrl(row.phone) : "";
+              const mesaFullUrl =
+                typeof window !== "undefined"
+                  ? `${window.location.origin}/mesa/${activeAssembly.id}`
+                  : `/mesa/${activeAssembly.id}`;
+              const waUrl = row.phone
+                ? buildWhatsAppUrl(
+                    row.phone,
+                    buildMesaLinkMessage(
+                      row.name,
+                      activeAssembly.name,
+                      activeAssembly.event_date,
+                      mesaFullUrl
+                    )
+                  )
+                : "";
               return (
                 <div
                   key={idx}
@@ -487,10 +558,11 @@ export function EstruturaView() {
                         href={waUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        title="Testar link WhatsApp"
-                        className="btn btn-secondary px-2 min-h-8"
+                        title="Enviar link do Painel da Mesa por WhatsApp"
+                        className="btn btn-whatsapp px-2.5 min-h-8 text-xs"
                       >
-                        <MessageCircle className="w-3.5 h-3.5" style={{ color: "var(--color-whatsapp)" }} />
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>Enviar link</span>
                       </a>
                     ) : null}
                   </div>

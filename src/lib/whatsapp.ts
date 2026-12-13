@@ -67,3 +67,18 @@ export function buildWhatsAppShareUrl(text: string): string {
 export function buildAttendanceShareMessage(total: number): string {
   return `A assistência dessa sessão foi de ${total} presentes`;
 }
+
+export function buildMesaLinkMessage(
+  memberName: string,
+  assemblyName: string,
+  eventDate: string,
+  url: string
+): string {
+  const formattedDate = formatEventDate(eventDate);
+  const greeting = memberName.trim() ? `Olá, ${memberName.trim()}!` : "Olá!";
+  return (
+    `${greeting} Tudo bem?\n\n` +
+    `Segue o link do *Painel da Mesa* (Assistência e Voluntários) para a *${assemblyName}* (${formattedDate}):\n` +
+    `${url}`
+  );
+}
